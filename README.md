@@ -3,6 +3,14 @@
 Turn StarCraft II replays (4.10 Linux, the version AI Arena uses) into MP4 videos. Runs SC2 headless in
 Docker, reads every unit through the API and draws both players the same way.
 
+`--view split`: one view per player, each following that player's army, with both players' stats and the map below.
+
+![Split view: BigCheese and TheLAW side by side at 6:10](docs/split-view.jpg)
+
+`--view render --camera follow:1`: SC2's own graphics, full screen, with a top bar and a map inset.
+
+![Full-screen view following BigCheese's marines at 6:10](docs/render-view.jpg)
+
 ## Build
 
     docker build --platform linux/amd64 -t sc2replayer -f docker/Dockerfile .
