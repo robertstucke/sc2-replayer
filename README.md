@@ -19,6 +19,9 @@ it emulated and several times slower. Videos play at real game speed (22.4 fps, 
 your player's speed control, or `--speed` to render faster. `run.sh` is a dev runner that mounts this checkout's
 code over the image's, so edits need no rebuild.
 
+Memory: each SC2 that renders takes about 2 GB, so `--view split` (two of them) needs 4-5 GB free in Docker. If
+SC2 is killed, sc2replayer says so; give Docker more memory or stop other SC2 containers.
+
 | Option | |
 |---|---|
 | `--maps DIR` | folder with the `.SC2Map` files, searched recursively (default `$SC2_MAPS` or `/maps`) |

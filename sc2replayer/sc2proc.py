@@ -64,9 +64,19 @@ class SC2:
             raise RuntimeError("Could not connect to SC2")
 
     def call(self, **kw):
-        self.ws.send_binary(sc_pb.Request(**kw).SerializeToString())
+        try:
+            self.ws.send_binary(sc_pb.Request(**kw).SerializeToString())
+            data = self.ws.recv()
+        except (websocket.WebSocketException, OSError):
+            try:
+                code = self.proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                raise RuntimeError(f"Lost the connection to SC2 during {list(kw)}") from None
+            why = " (killed: most likely out of memory)" if code == -9 else ""
+            raise SystemExit(f"SC2 exited with code {code}{why} during {list(kw)}. Each SC2 that renders needs "
+                             f"about 2 GB; --view split runs two.") from None
         resp = sc_pb.Response()
-        resp.ParseFromString(self.ws.recv())
+        resp.ParseFromString(data)
         if resp.error:
             raise RuntimeError(f"SC2 {list(kw)} failed: {list(resp.error)}")
         return resp

@@ -201,8 +201,15 @@ def split(a, replay, out, stats, still, start, end, fps, loops_per_frame):
     t0 = time.time()
     pool = ThreadPoolExecutor(2)
     logs = [f"{a.log}.{pid}" if a.log else None for pid in (1, 2)]
-    sessions = list(pool.map(lambda log: ReplaySession(replay, a.maps, render=SPLIT_VIEW, player=0, log_path=log),
-                             logs))
+    # Start them one after the other: two SC2s loading a replay at the same moment often crash one of them.
+    sessions = []
+    try:
+        for log in logs:
+            sessions.append(ReplaySession(replay, a.maps, render=SPLIT_VIEW, player=0, log_path=log))
+    except BaseException:
+        for sess in sessions:
+            sess.close()
+        raise
     try:
         s = sessions[0]
         terrain = Terrain(s.game_info)
