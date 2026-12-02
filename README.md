@@ -53,3 +53,8 @@ which downloads only that file (~52 MB). Or mount an extracted copy at
 `/root/StarCraftII/Versions/Shaders41359`.
 
 Player colours follow the replay, so the HUD matches what SC2 draws.
+
+## License
+
+MIT (see `LICENSE`). This covers this repository's code only. StarCraft II and its shader cache are Blizzard's,
+under Blizzard's own terms.

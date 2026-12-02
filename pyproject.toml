@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sc2replayer"
 version = "0.1.0"
+license = { text = "MIT" }
 description = "Turn StarCraft II (4.10 Linux) replays into video"
 requires-python = ">=3.10"
 dependencies = ["s2clientprotocol==4.10.0.75689.0", "protobuf<4", "websocket-client", "numpy", "pillow", "s2protocol", "mpyq"]
