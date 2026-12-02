@@ -1,0 +1,16 @@
+# Blizzard's shader cache: extracting it accepts their AI and Machine Learning License, so it must not be committed.
+cache/
+# Outputs and inputs of local runs
+out/
+replays/
+*.mp4
+*.SC2Replay
+*.SC2Map
+# Python
+__pycache__/
+*.egg-info/
+.venv/
+# Local planning notes and throwaway experiments
+PLAN_REPLAY_VIDEO.md
+spikes/
+.DS_Store
