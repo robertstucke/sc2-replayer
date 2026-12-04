@@ -1,6 +1,14 @@
 # SC2 4.10 Linux (Base75689) from the public AI Arena image, plus Python, ffmpeg and OSMesa.
 # We build FROM the public image and do not redistribute SC2 ourselves.
+
+# alignmutex.so lets SC2 run under Rosetta on Apple Silicon (see alignmutex.c). gcc:13 is Debian bookworm, the
+# same glibc as the image below. On real x86 it only passes calls through.
+FROM gcc:13 AS alignmutex
+COPY docker/alignmutex.c /src/
+RUN gcc -O2 -shared -fPIC -o /src/alignmutex.so /src/alignmutex.c -ldl -lpthread
+
 FROM aiarena/arenaclient-sc2:v0.8.0
+COPY --from=alignmutex /src/alignmutex.so /opt/alignmutex/alignmutex.so
 RUN apt-get update \
  && apt-get install -y --no-install-recommends python3 python3-pip python3-venv ffmpeg libosmesa6 fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*

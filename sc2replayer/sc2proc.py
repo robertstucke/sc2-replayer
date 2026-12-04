@@ -12,6 +12,8 @@ from s2clientprotocol import sc2api_pb2 as sc_pb
 
 SC2PATH = Path(os.environ.get("SC2PATH", "/root/StarCraftII"))
 OSMESA = "/usr/lib/x86_64-linux-gnu/libOSMesa.so.8"
+# Preloaded into SC2 only: lets it run under Docker's Rosetta emulation on Apple Silicon (docker/alignmutex.c).
+ALIGNMUTEX = "/opt/alignmutex/alignmutex.so"
 
 
 def _free_port():
@@ -49,7 +51,10 @@ class SC2:
         import shlex
         args += shlex.split(os.environ.get("SC2_EXTRA_ARGS", ""))
         log = open(log_path, "w") if log_path else subprocess.DEVNULL
-        self.proc = subprocess.Popen(args, cwd=binary.parent, stdout=log, stderr=subprocess.STDOUT)
+        env = dict(os.environ)
+        if os.path.exists(ALIGNMUTEX):
+            env["LD_PRELOAD"] = " ".join(filter(None, [ALIGNMUTEX, env.get("LD_PRELOAD")]))
+        self.proc = subprocess.Popen(args, cwd=binary.parent, stdout=log, stderr=subprocess.STDOUT, env=env)
         self.ws = None
         for _ in range(180):
             if self.proc.poll() is not None:
@@ -72,9 +77,15 @@ class SC2:
                 code = self.proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 raise RuntimeError(f"Lost the connection to SC2 during {list(kw)}") from None
-            why = " (killed: most likely out of memory)" if code == -9 else ""
-            raise SystemExit(f"SC2 exited with code {code}{why} during {list(kw)}. Each SC2 that renders needs "
-                             f"about 2 GB; --view split runs two.") from None
+            if code == -9:
+                why = (" (killed: most likely out of memory). Each SC2 that renders needs about 2 GB; "
+                       "--view split runs two.")
+            elif code == -7:
+                why = (" (SIGBUS: SC2 crashed, not out of memory). Under Docker's Rosetta emulation on Apple "
+                       f"Silicon this happens when {ALIGNMUTEX} is missing; rebuild the image.")
+            else:
+                why = "."
+            raise SystemExit(f"SC2 exited with code {code} during {list(kw)}{why}") from None
         resp = sc_pb.Response()
         resp.ParseFromString(data)
         if resp.error:
