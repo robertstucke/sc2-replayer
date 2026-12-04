@@ -1,3 +1,4 @@
 *
 !pyproject.toml
 !sc2replayer
+!docker/alignmutex.c

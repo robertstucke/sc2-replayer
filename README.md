@@ -23,7 +23,9 @@ Built `FROM aiarena/arenaclient-sc2` (pulled from Docker Hub); this repo ships n
     docker run --rm -v "$PWD":/work -v /path/to/maps:/maps:ro sc2replayer game.SC2Replay --view split -o game.mp4
 
 The image is amd64 only (SC2 4.10 for Linux is x86-64); on an ARM Mac add `--platform linux/amd64`, which runs
-it emulated and several times slower. Videos play at real game speed (22.4 fps, one frame per game loop); use
+it emulated and several times slower. Docker's Rosetta emulation makes SC2 4.10 crash (SIGBUS) loading most
+maps, because some of its mutexes are misaligned; the image preloads a small shim into SC2,
+`docker/alignmutex.c`, that fixes this and does nothing on real x86. Videos play at real game speed (22.4 fps, one frame per game loop); use
 your player's speed control, or `--speed` to render faster. `run.sh` is a dev runner that mounts this checkout's
 code over the image's, so edits need no rebuild.
 
